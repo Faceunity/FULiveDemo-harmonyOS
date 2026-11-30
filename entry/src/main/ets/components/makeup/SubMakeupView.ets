@@ -1,4 +1,4 @@
-import { MakeUpVCInstance } from '../../viewModels/makeup/MakeUpViewModelController'
+import { MakeUpViewModelController } from '../../viewModels/makeup/MakeUpViewModelController'
 import { SubMakeupItemModel, SubMakeupLabelModel, SubMakeupViewModel } from '../../viewModels/makeup/SubMakeupViewModel'
 import {
     HorizontalScrollView as ScrollItem,
@@ -12,6 +12,7 @@ import {
 
 @Component
 export struct SubMakeupView {
+  private viewModelController: MakeUpViewModelController = MakeUpViewModelController.sharedInstance()
   // label view
   @State private selectScrollLabelIndex: number = 0
   @State private scrollLabelDataArr: ScrollLabelInterface[] = []
@@ -26,13 +27,13 @@ export struct SubMakeupView {
   }
 
   aboutToAppear(): void {
-    this.selectScrollLabelIndex = MakeUpVCInstance.subMakeupViewModel.selectLabel_index
-    this.scrollLabelDataArr = MakeUpVCInstance.subMakeupViewModel.labelArrayViews
-    this.scrollItemDataArr = MakeUpVCInstance.subMakeupViewModel.selectLabel_model.u_sgArr_views
-    this.scrollItemSelectIndex = MakeUpVCInstance.subMakeupViewModel.selectLabel_model.u_sgArr_select_index
+    this.selectScrollLabelIndex = this.viewModelController.subMakeupViewModel.selectLabel_index
+    this.scrollLabelDataArr = this.viewModelController.subMakeupViewModel.labelArrayViews
+    this.scrollItemDataArr = this.viewModelController.subMakeupViewModel.selectLabel_model.u_sgArr_views
+    this.scrollItemSelectIndex = this.viewModelController.subMakeupViewModel.selectLabel_model.u_sgArr_select_index
 
     // 更新滑竿值
-    const selectSubItem_model = MakeUpVCInstance.subMakeupViewModel.selectLabel_model.u_sgArr_select_model
+    const selectSubItem_model = this.viewModelController.subMakeupViewModel.selectLabel_model.u_sgArr_select_model
     this.showSliderView = SubMakeupViewModel.isResetSubMakeupItem(selectSubItem_model) ?
       false : true
     this.slideValue = selectSubItem_model.value
@@ -43,11 +44,11 @@ export struct SubMakeupView {
     this.selectScrollLabelIndex = index
 
     // 更新数据源
-    MakeUpVCInstance.subMakeupViewModel.selectLabel_index = index
-    MakeUpVCInstance.subMakeupViewModel.selectLabel_model =
-      MakeUpVCInstance.subMakeupViewModel.labelArray[index]
+    this.viewModelController.subMakeupViewModel.selectLabel_index = index
+    this.viewModelController.subMakeupViewModel.selectLabel_model =
+      this.viewModelController.subMakeupViewModel.labelArray[index]
     const selectLabelModel: SubMakeupLabelModel =
-      MakeUpVCInstance.subMakeupViewModel.selectLabel_model
+      this.viewModelController.subMakeupViewModel.selectLabel_model
 
     // 更新 items
     this.scrollItemDataArr = selectLabelModel.u_sgArr_views
@@ -64,7 +65,7 @@ export struct SubMakeupView {
     this.slideValue = selectLabelModel.u_sgArr_select_model.value
 
     // 回调
-    MakeUpVCInstance.onSubMakeupLabelDelegateAction(selectLabelModel)
+    this.viewModelController.onSubMakeupLabelDelegateAction(selectLabelModel)
   }
 
   scrollItemSelectDidChange(item: ScrollItemInterface, index: number) {
@@ -72,13 +73,13 @@ export struct SubMakeupView {
     this.scrollItemSelectIndex = index
 
     // 更新数据源
-    MakeUpVCInstance.subMakeupViewModel.selectLabel_model.u_sgArr_select_index = index
-    MakeUpVCInstance.subMakeupViewModel.selectLabel_model.u_sgArr_select_view = item
-    MakeUpVCInstance.subMakeupViewModel.selectLabel_model.u_sgArr_select_model =
-      MakeUpVCInstance.subMakeupViewModel.selectLabel_model.sgArr[index]
+    this.viewModelController.subMakeupViewModel.selectLabel_model.u_sgArr_select_index = index
+    this.viewModelController.subMakeupViewModel.selectLabel_model.u_sgArr_select_view = item
+    this.viewModelController.subMakeupViewModel.selectLabel_model.u_sgArr_select_model =
+      this.viewModelController.subMakeupViewModel.selectLabel_model.sgArr[index]
 
     const selectItemModel: SubMakeupItemModel =
-      MakeUpVCInstance.subMakeupViewModel.selectLabel_model.u_sgArr_select_model
+      this.viewModelController.subMakeupViewModel.selectLabel_model.u_sgArr_select_model
 
     // 是否显示滑竿
     const showSliderView = SubMakeupViewModel.isResetSubMakeupItem(selectItemModel) ? false : true
@@ -88,7 +89,7 @@ export struct SubMakeupView {
     // 是否 label badge
     for (let i = 0; i < this.scrollLabelDataArr.length; i++) {
       const l = this.scrollLabelDataArr[i]
-      const label_model = MakeUpVCInstance.subMakeupViewModel.labelArray[i]
+      const label_model = this.viewModelController.subMakeupViewModel.labelArray[i]
       if (SubMakeupViewModel.isResetSubMakeupItem(label_model.u_sgArr_select_model)) {
         l.showBadge = false
       } else {
@@ -98,8 +99,8 @@ export struct SubMakeupView {
     this.scrollLabelDataArr = [...this.scrollLabelDataArr]
 
     // 回调
-    MakeUpVCInstance.onSubMakeupSelectDidChange()
-    MakeUpVCInstance.onSubMakeupItemDelegateAction(selectItemModel)
+    this.viewModelController.onSubMakeupSelectDidChange()
+    this.viewModelController.onSubMakeupItemDelegateAction(selectItemModel)
   }
 
   @Builder
@@ -156,10 +157,10 @@ export struct SubMakeupView {
           .trackThickness(5)
           .onChange((value: number) => {
             this.slideValue = value
-            MakeUpVCInstance.subMakeupViewModel.selectLabel_model.u_sgArr_select_model.value =
+            this.viewModelController.subMakeupViewModel.selectLabel_model.u_sgArr_select_model.value =
               Number(value.toFixed(2))
             // 回调
-            MakeUpVCInstance.onSubMakeupSliderValueDidChange()
+            this.viewModelController.onSubMakeupSliderValueDidChange()
           })
       }
 

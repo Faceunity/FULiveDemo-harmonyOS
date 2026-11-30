@@ -6,7 +6,7 @@
   "author": "",
   "license": "",
   "dependencies": {
-    '@faceunity/renderkit_nama': "3.1.2",
+    '@faceunity/renderkit_nama': "3.2.0",
     '@faceunity/mediakit': "file:./lib/mediakit.har"
   }
 }

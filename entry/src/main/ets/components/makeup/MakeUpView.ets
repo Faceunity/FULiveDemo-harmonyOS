@@ -1,4 +1,4 @@
-import { MakeUpVCInstance } from '../../viewModels/makeup/MakeUpViewModelController'
+import { MakeUpViewModelController } from '../../viewModels/makeup/MakeUpViewModelController'
 import { MakeUpModel } from '../../viewModels/makeup/MakeUpViewModel'
 import {
     HorizontalScrollView,
@@ -8,6 +8,7 @@ import {
 
 @Component
 export struct MakeUpView {
+  private viewModelController: MakeUpViewModelController = MakeUpViewModelController.sharedInstance()
   @Require @Prop @Watch('onPropertyDidChange') subMarkupStatusDidChange: number
   // 模板选择
   @State @Watch('onPropertyDidChange') private selectItemIndex: number | undefined = undefined
@@ -23,7 +24,7 @@ export struct MakeUpView {
   }
 
   aboutToAppear(): void {
-    this.selectItemIndex = MakeUpVCInstance.makeUpViewModel.defaultSelectItem_index
+    this.selectItemIndex = this.viewModelController.makeUpViewModel.defaultSelectItem_index
     this.onPropertyDidChange('selectItemIndex')
   }
 
@@ -36,58 +37,57 @@ export struct MakeUpView {
       }
 
       // 更新数据源
-      const item = MakeUpVCInstance.makeUpViewModel.dataArray[this.selectItemIndex]
+      const item = this.viewModelController.makeUpViewModel.dataArray[this.selectItemIndex]
       this.selectMakeUpModel = item
-      MakeUpVCInstance.makeUpViewModel.selectMakeup_model = item
+      this.viewModelController.makeUpViewModel.selectMakeup_model = item
 
       // 更新自定义按钮是否可点击
       this.updateCustomItemViewEnable()
 
-      if (MakeUpVCInstance.makeUpViewModel.isSelectResetMakeup()) {
+      if (this.viewModelController.makeUpViewModel.isSelectResetMakeup()) {
         /**
          * 重置子妆为初始化状态
          * 卸妆：设置 makeup = undifine
          */
-        MakeUpVCInstance.subMakeupViewModel.setUnCombinedAllowEditMakeupAllSubMakeUpToDefault()
-        MakeUpVCInstance.onMakeupSelectDidChange()
+        this.viewModelController.subMakeupViewModel.setUnCombinedAllowEditMakeupAllSubMakeUpToDefault()
+        this.viewModelController.onMakeupSelectDidChange()
 
         // 回调刷新子妆视图
         this.showSlider = false
         this.onItemDidSelectAction(true)
 
-      } else if (MakeUpVCInstance.makeUpViewModel.selectMakeup_model.isCombined) {
-        MakeUpVCInstance.onMakeupSelectDidChange()
+      } else if (this.viewModelController.makeUpViewModel.selectMakeup_model.isCombined) {
+        this.viewModelController.onMakeupSelectDidChange()
         // 回调刷新子妆视图
         this.showSlider = true
         this.onItemDidSelectAction(false)
 
       } else {
-        if (MakeUpVCInstance.makeUpViewModel.selectMakeup_model.isAllowedEdit) {
+        if (this.viewModelController.makeUpViewModel.selectMakeup_model.isAllowedEdit) {
           // 更新子妆数据为子妆 json 数据源,
-          MakeUpVCInstance.subMakeupViewModel.setUnCombinedAllowEditMakeupAllSubMakeUpToDefault()
+          this.viewModelController.subMakeupViewModel.setUnCombinedAllowEditMakeupAllSubMakeUpToDefault()
         }
         // 点击妆容风格，子妆值为模板值
-        MakeUpVCInstance.set_unCombined_makeUpValue_withTemplateValue()
-        MakeUpVCInstance.onMakeupSelectDidChange()
+        this.viewModelController.set_unCombined_makeUpValue_withTemplateValue()
+        this.viewModelController.onMakeupSelectDidChange()
         // 回调刷新子妆视图
         this.showSlider = true
         this.onItemDidSelectAction(false)
       }
     } else if (properTyName === 'subMarkupStatusDidChange') {
-      // 如果子妆选中有效值 且当前选中是「卸妆」则一个都不选中
-      if (MakeUpVCInstance.subMakeupViewModel.checkSubMakeupSelectIsValid() &&
-        this.selectMakeUpModel.name === '卸妆') {
+      // 子妆改变后取消主妆（包括卸妆）的选中，保留自定义效果。
+      if (this.viewModelController.isCustomMakeup) {
         this.selectItemIndex = undefined
       }
     }
   }
 
   updateCustomItemViewEnable() {
-    if (MakeUpVCInstance.makeUpViewModel.isSelectResetMakeup()) {
+    if (this.viewModelController.makeUpViewModel.isSelectResetMakeup()) {
       this.customItemViewEnable = true
-    } else if (MakeUpVCInstance.makeUpViewModel.selectMakeup_model.isCombined) {
+    } else if (this.viewModelController.makeUpViewModel.selectMakeup_model.isCombined) {
       this.customItemViewEnable = false
-    } else if (MakeUpVCInstance.makeUpViewModel.selectMakeup_model.isAllowedEdit) {
+    } else if (this.viewModelController.makeUpViewModel.selectMakeup_model.isAllowedEdit) {
       this.customItemViewEnable = true
     } else {
       this.customItemViewEnable = false
@@ -163,7 +163,7 @@ export struct MakeUpView {
             if (mode === SliderChangeMode.Moving || mode === SliderChangeMode.Click) {
               this.selectMakeUpModel.value = Number(value.toFixed(2))
               // 回调
-              MakeUpVCInstance.onMakeupSliderValueDidChange()
+              this.viewModelController.onMakeupSliderValueDidChange()
             } else if (mode === SliderChangeMode.End) {
               this.onSliderDragEndAction()
             }
@@ -184,7 +184,7 @@ export struct MakeUpView {
       Row() {
         this.customItemView()
         HorizontalScrollView({
-          items: MakeUpVCInstance.makeUpViewModel.dataArray.map((item: MakeUpModel) => {
+          items: this.viewModelController.makeUpViewModel.dataArray.map((item: MakeUpModel) => {
             const iconName: ResourceStr = $rawfile(`makeup/items/${item.icon}@2x.png`)
             return { id: item.name, imageUrl: iconName, label: item.name } as HorizontalScrollViewItemInterface
           }),

@@ -2,6 +2,11 @@ import { modelValueType } from '../../constants/Constants'
 
 const FILTER_DISPLAY_NAMES: Record<string, string> = {
   'origin': '原图',
+  'fushi_cc': '富士CC',
+  'fushi_nc': '富士NC',
+  'fushi_nn': '富士NN',
+  'hanxiqingyang': '韩系氢氧',
+  'fashi_fenwu': '法式粉雾',
   'rouguanglengzi': '柔光冷紫',
   'weibaolvjing': '微曝滤镜',
   'lengbaipi': '冷白皮',

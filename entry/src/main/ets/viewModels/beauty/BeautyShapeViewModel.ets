@@ -1,5 +1,5 @@
 import { FULogger, FUNMBeauty, FUNMFileUtil, FUNMRenderKit } from '@faceunity/renderkit_nama'
-import { FUBeautyShape, modelValueType } from '../../constants/Constants';
+import { FUBeautyShape, isFaceThinning, modelValueType } from '../../constants/Constants';
 import { BeautyShapeModel } from '../../models/beauty/BeautyShapeModel'
 
 const TAG: string = '[BeautyShapeViewModel]';
@@ -8,19 +8,38 @@ const sandboxJsonName = 'beauty/v9.1.0/beauty_shape.json';
 
 export class BeautyShapeViewModel {
   dataArray: BeautyShapeModel[] = [];
+  selectedFaceThinningIndex: number = 0;
 
   constructor() {
-    let str: string | null = null;
+    const str = FUNMFileUtil.readTextFromRawfile(shapeJsonName);
     const sbPath = `${FUNMFileUtil.fileDir}/${sandboxJsonName}`;
+    let localShapes: BeautyShapeModel[] = [];
     if (FUNMFileUtil.isExist(sbPath)) {
-      str = FUNMFileUtil.readTextFormSandBox(sbPath);
-    } else {
-      str = FUNMFileUtil.readTextFromRawfile(shapeJsonName);
+      const localStr = FUNMFileUtil.readTextFormSandBox(sbPath);
+      if (localStr) {
+        localShapes = JSON.parse(localStr);
+      }
     }
     if (str) {
-      let maps: Record<string, modelValueType>[] = JSON.parse(str);
+      const maps: Record<string, modelValueType>[] = JSON.parse(str);
+      let hasActiveFace = false;
       for (const map of maps) {
         const model = new BeautyShapeModel(map);
+        const localModel = localShapes.find((shape: BeautyShapeModel) => shape.type === model.type);
+        if (localModel) {
+          model.currentValue = localModel.currentValue;
+        }
+        if (model.type === FUBeautyShape.LipPout) {
+          model.currentValue = 0;
+        }
+        if (isFaceThinning(model.type) && model.currentValue !== 0) {
+          if (hasActiveFace) {
+            model.currentValue = 0;
+          } else {
+            this.selectedFaceThinningIndex = this.dataArray.length;
+            hasActiveFace = true;
+          }
+        }
         this.dataArray.push(model);
       }
     }
@@ -38,7 +57,16 @@ export class BeautyShapeViewModel {
   /// 设置单项美型值
   /// @param value 当前选中单项的值
   setShapeValue(model: BeautyShapeModel, value: number) {
-    model.currentValue = value;
+    if (isFaceThinning(model.type)) {
+      this.selectedFaceThinningIndex = this.dataArray.findIndex((shape: BeautyShapeModel) => shape.type === model.type);
+      for (const shape of this.dataArray) {
+        if (shape.type !== model.type && isFaceThinning(shape.type)) {
+          shape.currentValue = 0;
+          this.setValue(0, shape.type);
+        }
+      }
+    }
+    model.currentValue = model.type === FUBeautyShape.LipPout ? 0 : value;
     this.setValue(model.currentValue, model.type);
   }
 
@@ -158,6 +186,25 @@ export class BeautyShapeViewModel {
         break;
       case FUBeautyShape.CustomWarpNoseAlar:
         beauty.setParamForName('custom_warp_nose_alar', value);
+        break;
+      case FUBeautyShape.CustomWarpNoseBridge:
+        beauty.setParamForName('custom_warp_nose_bridge', value);
+        break;
+      case FUBeautyShape.CustomWarpNoseTip:
+        beauty.setParamForName('custom_warp_nose_tip', value);
+        break;
+      case FUBeautyShape.LipPout:
+        // 当前设备性能不支持，旧配置和批量下发也保持关闭。
+        beauty.setParamForName('intensity_lip_pout', 0);
+        break;
+      case FUBeautyShape.CheekLong:
+        beauty.cheekLong = value;
+        break;
+      case FUBeautyShape.CheekCircle:
+        beauty.cheekCircle = value;
+        break;
+      case FUBeautyShape.CheekOval:
+        beauty.setParamForName('cheek_oval', value);
         break;
     }
   }

@@ -8,6 +8,7 @@ export enum SubMakeupType {
   Blusher, // 腮红
   Eyebrow, // 眉毛
   EyeShadow, // 眼影
+  DoubleEyelid, // 双眼皮
   Eyeliner, // 眼线
   Eyelash, // 睫毛
   Wocan, // 卧蚕
@@ -112,6 +113,8 @@ export class SubMakeupViewModel {
       case SubMakeupType.EyeShadow:
         // $rawfile('makeup/CustomizedMakeup/EyeShadow/mu_style_eyeshadow_07.bundle')
         return `makeup/CustomizedMakeup/EyeShadow/${subModel.bundleName}.bundle`
+      case SubMakeupType.DoubleEyelid:
+        return `makeup/CustomizedMakeup/DoubleEyelid/${subModel.bundleName}.bundle`
       case SubMakeupType.Eyeliner:
         // $rawfile('makeup/CustomizedMakeup/Eyeliner/mu_style_eyeliner_07.bundle')
         return `makeup/CustomizedMakeup/Eyeliner/${subModel.bundleName}.bundle`

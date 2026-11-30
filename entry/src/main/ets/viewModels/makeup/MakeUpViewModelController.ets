@@ -10,15 +10,24 @@ import {
 import namaApi from 'libfunama_napi.so';
 import { HorizontalScrollLabelViewInterface } from '../../components/makeup/HorizontalScrollLabelView';
 
+interface SubMakeupSelection {
+  index: number;
+  value: number;
+  colorIndex: number;
+}
+
 class MakeUpViewModelController {
   private static instance: MakeUpViewModelController | undefined;
   subMakeupViewModel: SubMakeupViewModel;
   makeUpViewModel: MakeUpViewModel;
+  isCustomMakeup: boolean = false;
+  private customMakeupSnapshot: SubMakeupSelection[] = [];
   // 保存进入页面时候的美妆初始值
   cache_beauty_filterName: string = ''
   cache_beauty_filterLevel: number = 0
   /// 当前绑定的卧蚕子妆（FUNMMakeup 与 iOS FUMakeup 一样没有 subWocan，需自行 bind/unbind）
   private currentWocanItem: FUNMItem | undefined = undefined
+  private currentDoubleEyelidItem: FUNMItem | undefined = undefined
 
   constructor() {
     this.subMakeupViewModel = new SubMakeupViewModel();
@@ -33,7 +42,7 @@ class MakeUpViewModelController {
   }
 
   static destroy() {
-    MakeUpViewModelController.instance?.clearWocanItem()
+    MakeUpViewModelController.instance?.clearCustomMakeupItems()
     MakeUpViewModelController.instance = undefined;
   }
 
@@ -50,6 +59,28 @@ class MakeUpViewModelController {
   }
   // 子妆 点击了自定义
   onSubMakeupViewShowDelegateAction = () => {
+  }
+
+  beginCustomMakeupEditing(): void {
+    this.customMakeupSnapshot = this.subMakeupViewModel.labelArray.map((label: SubMakeupLabelModel) => {
+      return {
+        index: label.u_sgArr_select_index,
+        value: label.u_sgArr_select_model.value,
+        colorIndex: label.u_sgArr_select_model.u_selectColor_index ?? 0
+      } as SubMakeupSelection;
+    });
+  }
+
+  finishCustomMakeupEditing(): boolean {
+    const changed = this.subMakeupViewModel.labelArray.some((label: SubMakeupLabelModel, index: number) => {
+      const before = this.customMakeupSnapshot[index];
+      const selected = label.u_sgArr_select_model;
+      return before !== undefined && (before.index !== label.u_sgArr_select_index ||
+        Math.abs(before.value - selected.value) > 0.01 ||
+        before.colorIndex !== (selected.u_selectColor_index ?? 0));
+    });
+    this.isCustomMakeup = this.isCustomMakeup || changed;
+    return this.isCustomMakeup;
   }
 
   // 相机切换
@@ -113,6 +144,11 @@ class MakeUpViewModelController {
             selectMakeup.select_eyeShadowModel = {} as SubMakeupItemModel
           }
           selectMakeup.select_eyeShadowModel.value = newValue
+        } else if (labelName === '双眼皮') {
+          if (!selectMakeup.select_doubleEyelidModel) {
+            selectMakeup.select_doubleEyelidModel = {} as SubMakeupItemModel
+          }
+          selectMakeup.select_doubleEyelidModel.value = newValue
         } else if (labelName === '眼线') {
           if (!selectMakeup.select_eyelinerModel) {
             selectMakeup.select_eyelinerModel = {} as SubMakeupItemModel
@@ -194,8 +230,10 @@ class MakeUpViewModelController {
 
   // 主 bundle 变更
   onMakeupSelectDidChange() {
-    // 先释放卧蚕（FUNMMakeup 不知道该子妆）
-    this.clearWocanItem()
+    this.isCustomMakeup = false;
+    this.customMakeupSnapshot = [];
+    // 自定义绑定的子妆需要在主妆销毁前解绑。
+    this.clearCustomMakeupItems()
     // 先释放
     if(FUNMRenderKit.sharedInstance().makeup) {
       FUNMRenderKit.sharedInstance().makeup?.destroy()
@@ -266,6 +304,9 @@ class MakeUpViewModelController {
    * 3. 更新 renderkit 每个子妆的值
    */
   onMakeupSliderValueDidChange() {
+    if (this.isCustomMakeup) {
+      return;
+    }
     const makeupModel: MakeUpModel = this.makeUpViewModel.selectMakeup_model
     if (makeupModel.isCombined) {
       this._updateBeautyFilter()
@@ -335,6 +376,8 @@ class MakeUpViewModelController {
       selectMakeup.select_eyebrowModel = subMakeup
     } else if (labelName === '眼影') {
       selectMakeup.select_eyeShadowModel = subMakeup
+    } else if (labelName === '双眼皮') {
+      selectMakeup.select_doubleEyelidModel = subMakeup
     } else if (labelName === '眼线') {
       selectMakeup.select_eyelinerModel = subMakeup
     } else if (labelName === '睫毛') {
@@ -381,6 +424,11 @@ class MakeUpViewModelController {
         makeupModel.select_eyeShadowModel.value =
           Number((makeupModel.eyeShadowModel.value * makeupModel.value).toFixed(2));
       }
+      if (makeupModel.select_doubleEyelidModel &&
+        !SubMakeupViewModel.isResetSubMakeupItem(makeupModel.select_doubleEyelidModel)) {
+        makeupModel.select_doubleEyelidModel.value =
+          Number(((makeupModel.doubleEyelidModel?.value ?? 0) * makeupModel.value).toFixed(2));
+      }
       if (!SubMakeupViewModel.isResetSubMakeupItem(makeupModel.select_eyelinerModel)) {
         makeupModel.select_eyelinerModel.value =
           Number((makeupModel.eyelinerModel.value * makeupModel.value).toFixed(2));
@@ -412,6 +460,11 @@ class MakeUpViewModelController {
       makeupModel.select_eyebrowModel.value = Number((makeupModel.eyebrowModel.value * makeupModel.value).toFixed(2));
       makeupModel.select_eyeShadowModel.value =
         Number((makeupModel.eyeShadowModel.value * makeupModel.value).toFixed(2));
+      if (!makeupModel.select_doubleEyelidModel) {
+        makeupModel.select_doubleEyelidModel = {} as SubMakeupItemModel
+      }
+      makeupModel.select_doubleEyelidModel.value =
+        Number(((makeupModel.doubleEyelidModel?.value ?? 0) * makeupModel.value).toFixed(2));
       makeupModel.select_eyelinerModel.value = Number((makeupModel.eyelinerModel.value * makeupModel.value).toFixed(2));
       makeupModel.select_eyelashModel.value = Number((makeupModel.eyelashModel.value * makeupModel.value).toFixed(2));
       if (!makeupModel.select_wocanModel) {
@@ -455,6 +508,7 @@ class MakeUpViewModelController {
     makeup.intensityBlusher = makeupModel.select_blusherModel.value
     makeup.intensityEyebrow = makeupModel.select_eyebrowModel.value
     makeup.intensityEyeshadow = makeupModel.select_eyeShadowModel.value
+    makeup.setParamForName('makeup_intensity_double_eyelid', makeupModel.select_doubleEyelidModel?.value ?? 0)
     makeup.intensityEyeliner = makeupModel.select_eyelinerModel.value
     makeup.intensityEyelash = makeupModel.select_eyelashModel.value
     makeup.setParamForName('makeup_intensity_wocan', makeupModel.select_wocanModel?.value ?? 0)
@@ -496,6 +550,9 @@ class MakeUpViewModelController {
       if (selectSubMakeupItem.type === SubMakeupType.Wocan) {
         this.bindWocanItem(undefined)
         makeUp.setParamForName('makeup_intensity_wocan', 0)
+      } else if (selectSubMakeupItem.type === SubMakeupType.DoubleEyelid) {
+        this.bindCustomItem(undefined, SubMakeupType.DoubleEyelid)
+        makeUp.setParamForName('makeup_intensity_double_eyelid', 0)
       }
       return
     }
@@ -516,6 +573,9 @@ class MakeUpViewModelController {
         break
       case SubMakeupType.EyeShadow:
         makeUp.subEyeshadow = subMakeupBundle
+        break
+      case SubMakeupType.DoubleEyelid:
+        this.bindCustomItem(subMakeupBundle, SubMakeupType.DoubleEyelid)
         break
       case SubMakeupType.Eyeliner:
         makeUp.subEyeliner = subMakeupBundle
@@ -622,6 +682,9 @@ class MakeUpViewModelController {
       case SubMakeupType.EyeShadow:
         makeUp.intensityEyeshadow = selectSubMakeupItem.value
         break
+      case SubMakeupType.DoubleEyelid:
+        makeUp.setParamForName('makeup_intensity_double_eyelid', selectSubMakeupItem.value)
+        break
       case SubMakeupType.Eyeliner:
         makeUp.intensityEyeliner = selectSubMakeupItem.value
         break
@@ -643,18 +706,22 @@ class MakeUpViewModelController {
     }
   }
 
-  /**
-   * 绑定/解绑卧蚕子妆到 face_makeup
-   * @note FUNMMakeup 与 iOS FUMakeup 一样没有 subWocan，对齐 LiveDemo：
-   * fuBindItems / fuUnbindItems + makeup_intensity_wocan
-   */
-  clearWocanItem() {
+  // FUNMMakeup 未封装卧蚕和双眼皮，Demo 负责解绑并释放。
+  clearCustomMakeupItems() {
     this.bindWocanItem(undefined)
+    this.bindCustomItem(undefined, SubMakeupType.DoubleEyelid)
+    const makeup = FUNMRenderKit.sharedInstance().makeup
+    makeup?.setParamForName('makeup_intensity_wocan', 0)
+    makeup?.setParamForName('makeup_intensity_double_eyelid', 0)
   }
 
   private bindWocanItem(item: FUNMItem | undefined) {
+    this.bindCustomItem(item, SubMakeupType.Wocan)
+  }
+
+  private bindCustomItem(item: FUNMItem | undefined, type: SubMakeupType) {
     const makeup = FUNMRenderKit.sharedInstance().makeup
-    const oldItem = this.currentWocanItem
+    const oldItem = type === SubMakeupType.DoubleEyelid ? this.currentDoubleEyelidItem : this.currentWocanItem
     if (oldItem === item) {
       if ((oldItem && oldItem.binded) || !item) {
         return
@@ -667,7 +734,11 @@ class MakeUpViewModelController {
     if (oldItem && oldItem !== item) {
       oldItem.destroy()
     }
-    this.currentWocanItem = item
+    if (type === SubMakeupType.DoubleEyelid) {
+      this.currentDoubleEyelidItem = item
+    } else {
+      this.currentWocanItem = item
+    }
   }
 
   private bindItemToMakeup(makeup: FUNMMakeup, item: FUNMItem | undefined) {
@@ -689,6 +760,4 @@ class MakeUpViewModelController {
   }
 }
 
-const MakeUpVCInstance: MakeUpViewModelController = MakeUpViewModelController.sharedInstance()
-
-export { MakeUpViewModelController, MakeUpVCInstance }
+export { MakeUpViewModelController }

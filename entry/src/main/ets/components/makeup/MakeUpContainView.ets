@@ -1,9 +1,10 @@
 import { SubMakeupView } from './SubMakeupView'
 import { MakeUpView } from './MakeUpView'
-import { MakeUpViewModelController, MakeUpVCInstance } from '../../viewModels/makeup/MakeUpViewModelController'
+import { MakeUpViewModelController } from '../../viewModels/makeup/MakeUpViewModelController'
 
 @Component
 export struct MakeUpContainView {
+  private viewModelController: MakeUpViewModelController = MakeUpViewModelController.sharedInstance()
   @State private showSubMakeupView: boolean = false
   // 是否重新创建 SubMakeupView
   @State private reCreateSubMakeupView: boolean = false
@@ -30,6 +31,7 @@ export struct MakeUpContainView {
             }, 300) //note: 这里时间不能太短，否则无法触发视图的重新渲染
           },
           onCustomBtnAction: () => {
+            this.viewModelController.beginCustomMakeupEditing()
             animateTo({
               duration: 100,
               tempo: 1,
@@ -38,7 +40,7 @@ export struct MakeUpContainView {
               playMode: PlayMode.Normal,
             }, () => {
               this.showSubMakeupView = true
-              MakeUpVCInstance.onSubMakeupViewShowDelegateAction()
+              this.viewModelController.onSubMakeupViewShowDelegateAction()
             })
           }
         })
@@ -55,8 +57,9 @@ export struct MakeUpContainView {
         Row() {
           SubMakeupView({
             onBackBtnAction: () => {
+              this.viewModelController.finishCustomMakeupEditing()
               // 回调
-              MakeUpVCInstance.onSubMakeupViewHiddenDelegateAction()
+              this.viewModelController.onSubMakeupViewHiddenDelegateAction()
               animateTo({
                 duration: 100,
                 tempo: 1,

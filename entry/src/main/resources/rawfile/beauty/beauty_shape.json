@@ -1,8 +1,35 @@
 [
   {
-    "name": "瘦脸",
-    "imeName": "shoulian",
+    "name": "自然",
+    "imeName": "ziranshoulian",
     "type": 0,
+    "currentValue": 0.0,
+    "defaultValue": 0.0,
+    "defaultValueInMiddle": false,
+    "performanceLevel": -1
+  },
+  {
+    "name": "长脸",
+    "imeName": "changlian",
+    "type": 34,
+    "currentValue": 0.0,
+    "defaultValue": 0.0,
+    "defaultValueInMiddle": false,
+    "performanceLevel": -1
+  },
+  {
+    "name": "圆脸",
+    "imeName": "yuanlian",
+    "type": 35,
+    "currentValue": 0.0,
+    "defaultValue": 0.0,
+    "defaultValueInMiddle": false,
+    "performanceLevel": -1
+  },
+  {
+    "name": "鹅蛋脸",
+    "imeName": "edanlian",
+    "type": 36,
     "currentValue": 0.0,
     "defaultValue": 0.0,
     "defaultValueInMiddle": false,
@@ -48,6 +75,15 @@
     "name": "小头",
     "imeName": "xiaotou",
     "type": 27,
+    "currentValue": 0.0,
+    "defaultValue": 0.0,
+    "defaultValueInMiddle": false,
+    "performanceLevel": -1
+  },
+  {
+    "name": "提拉",
+    "imeName": "tila",
+    "type": 26,
     "currentValue": 0.0,
     "defaultValue": 0.0,
     "defaultValueInMiddle": false,
@@ -126,6 +162,24 @@
     "performanceLevel": -1
   },
   {
+    "name": "鼻梁",
+    "imeName": "biliang",
+    "type": 31,
+    "currentValue": 0.5,
+    "defaultValue": 0.5,
+    "defaultValueInMiddle": true,
+    "performanceLevel": -1
+  },
+  {
+    "name": "鼻尖",
+    "imeName": "bijian",
+    "type": 32,
+    "currentValue": 0.5,
+    "defaultValue": 0.5,
+    "defaultValueInMiddle": true,
+    "performanceLevel": -1
+  },
+  {
     "name": "鼻翼",
     "imeName": "biyi",
     "type": 30,
@@ -151,6 +205,24 @@
     "defaultValue": 0.5,
     "defaultValueInMiddle": true,
     "performanceLevel": 2
+  },
+  {
+    "name": "嘴宽",
+    "imeName": "zuikuan",
+    "type": 29,
+    "currentValue": 0.5,
+    "defaultValue": 0.5,
+    "defaultValueInMiddle": true,
+    "performanceLevel": -1
+  },
+  {
+    "name": "嘟嘟唇（3D）",
+    "imeName": "duduchun",
+    "type": 33,
+    "currentValue": 0.0,
+    "defaultValue": 0.0,
+    "defaultValueInMiddle": false,
+    "performanceLevel": 3
   },
   {
     "name": "眼睛位置",

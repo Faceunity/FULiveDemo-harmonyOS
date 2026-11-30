@@ -1,7 +1,7 @@
 import { FULogger } from '@faceunity/renderkit_nama'
 import { RenderKitService } from '../../service/RenderKitService'
 import { SaveScreenshotCallBack } from '../../utils/CallBack'
-import { MakeUpVCInstance } from '../../viewModels/makeup/MakeUpViewModelController'
+import { MakeUpViewModelController } from '../../viewModels/makeup/MakeUpViewModelController'
 import { formatColors, SubMakeupItemModel, SubMakeupLabelModel } from '../../viewModels/makeup/SubMakeupViewModel'
 import { CaptureButton } from '../common/CaptureButton'
 import { VerticalColorPicker } from '../common/VerticalColorPicker'
@@ -10,6 +10,7 @@ import { AutoDismissToast } from '../common/AutoDismissToast'
 
 @Component
 export struct MakeupPageView {
+  private viewModelController: MakeUpViewModelController = MakeUpViewModelController.sharedInstance()
   @Prop autoRender: boolean;
   @Prop callBackObject: SaveScreenshotCallBack | undefined;
   @State colorPickerColors: string[][] = []
@@ -21,18 +22,18 @@ export struct MakeupPageView {
   private subMakeupViewIsShowing = false
 
   aboutToAppear(): void {
-    MakeUpVCInstance.onSubMakeupItemDelegateAction = (item: SubMakeupItemModel) => {
+    this.viewModelController.onSubMakeupItemDelegateAction = (item: SubMakeupItemModel) => {
       this._updateColorPicker()
       this.selectSubItemName = item.title
     }
-    MakeUpVCInstance.onSubMakeupLabelDelegateAction = (_label: SubMakeupLabelModel) => {
+    this.viewModelController.onSubMakeupLabelDelegateAction = (_label: SubMakeupLabelModel) => {
       this._updateColorPicker()
     }
-    MakeUpVCInstance.onSubMakeupViewHiddenDelegateAction = () => {
+    this.viewModelController.onSubMakeupViewHiddenDelegateAction = () => {
       this.subMakeupViewIsShowing = false
       this._updateColorPicker()
     }
-    MakeUpVCInstance.onSubMakeupViewShowDelegateAction = () => {
+    this.viewModelController.onSubMakeupViewShowDelegateAction = () => {
       this.subMakeupViewIsShowing = true
       this._updateColorPicker()
     }
@@ -48,10 +49,10 @@ export struct MakeupPageView {
               selectedIndex_from: this.colorPickerSelectIndex,
               onSelectColor: (_colors: string[], index: number) => {
                 this.colorPickerSelectIndex = index
-                MakeUpVCInstance.subMakeupViewModel.selectLabel_model.u_sgArr_select_model.u_selectColor_index =
+                this.viewModelController.subMakeupViewModel.selectLabel_model.u_sgArr_select_model.u_selectColor_index =
                   index
                 // 更新数据源 & 回调
-                MakeUpVCInstance.onSubMakeupColorPickerValueDidChange()
+                this.viewModelController.onSubMakeupColorPickerValueDidChange()
               }
             })
           }
@@ -125,9 +126,9 @@ export struct MakeupPageView {
 
   private _updateColorPicker() {
     // 更新 colorPicker 值
-    if (MakeUpVCInstance.subMakeupViewModel.needShowColorPicker() && this.subMakeupViewIsShowing) {
+    if (this.viewModelController.subMakeupViewModel.needShowColorPicker() && this.subMakeupViewIsShowing) {
       // 更新 colorPicker 数据源
-      const colorsArr = MakeUpVCInstance.subMakeupViewModel.selectLabel_model.u_sgArr_select_model.colors
+      const colorsArr = this.viewModelController.subMakeupViewModel.selectLabel_model.u_sgArr_select_model.colors
       //格式为： [['rgba(1.0,0.43,0.44,1.0)','rgba(1.0,0.43,0.44,1.0)'], ['rgba(1.0,0.43,0.44,1.0)','rgba(1.0,0.43,0.44,1.0)'],['rgba(1.0,0.43,0.44,1.0)','rgba(1.0,0.43,0.44,1.0)']]
       const colorArray: string[][] = [];
       for (let i = 0; i < colorsArr.length; i++) {
@@ -140,7 +141,7 @@ export struct MakeupPageView {
 
       // 更新 colorPicker 选中
       this.colorPickerSelectIndex =
-        MakeUpVCInstance.subMakeupViewModel.selectLabel_model.u_sgArr_select_model.u_selectColor_index
+        this.viewModelController.subMakeupViewModel.selectLabel_model.u_sgArr_select_model.u_selectColor_index
 
     } else {
       this.colorPickerColors = []

@@ -23,13 +23,24 @@ export struct BeautyView {
   @Prop callBackObject: SaveScreenshotCallBack | undefined;
   @State beautyType: FUBeautyType = FUBeautyType.unkown;
   @State captureButtonBottomMargin: number = bottomMarginFold;
+  @State private showingFaceThinning: boolean = false;
   private shouldDoRender: boolean = true;
   private effect: object = TransitionEffect.translate({ x: 0, y: 190 });
 
   build() {
     Column() {
       this.beautyComponents();
-      this.categoryComponents();
+      if (this.showingFaceThinning) {
+        Text('瘦脸')
+          .fontSize(16)
+          .fontColor(SELECTCOLOR)
+          .textAlign(TextAlign.Center)
+          .width('100%')
+          .height(40)
+          .backgroundColor(Color.Black)
+      } else {
+        this.categoryComponents();
+      }
     }
     .justifyContent(FlexAlign.End)
     .clip(true)
@@ -79,7 +90,11 @@ export struct BeautyView {
               .width('100%')
               .height('100%')
 
-            BeautyShapeView()
+            BeautyShapeView({
+              onFaceThinningNavigation: (showing: boolean) => {
+                this.showingFaceThinning = showing;
+              }
+            })
               .visibility((this.beautyType === FUBeautyType.Shape) ? Visibility.Visible : Visibility.Hidden)
               .width('100%')
               .height('100%')

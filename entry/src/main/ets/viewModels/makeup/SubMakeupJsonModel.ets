@@ -49,5 +49,6 @@ export interface SubMakeupJsonModel {
   tex_highlight: string;
   makeup_intensity_highlight: number;
   makeup_intensity_wocan?: number;
+  makeup_intensity_double_eyelid?: number;
   use_eye_v2: number;
 }

@@ -55,7 +55,7 @@ export struct SegmentationView {
         this.selectItemIndex = 0
       } else {
         const hasCustomItem = await this.hasCustomItem()
-        this.selectItemIndex = hasCustomItem ? 3 : 2
+        this.selectItemIndex = hasCustomItem ? 4 : 3
       }
     }
   }
@@ -110,7 +110,7 @@ export struct SegmentationView {
       this.models = JSON.parse(str);
       const tempModels: SegmentationModel[] = JSON.parse(str);
       if (customItem) {
-        tempModels.splice(2, 0, customItem)
+        tempModels.splice(3, 0, customItem)
       }
       this.models = [...tempModels]
 
@@ -230,12 +230,12 @@ export struct SegmentationView {
             if (thumbImgExist && originalImgExist || thumbImgExist && videoExist) {
               console.info('[SegmentationView] reInitItems and update selectItemIndex')
               await this.reInitItems()
-              if (this.selectItemIndex !== 2) {
-                this.selectItemIndex = 2
+              if (this.selectItemIndex !== 3) {
+                this.selectItemIndex = 3
               } else {
                 this.selectItemIndex = 0
                 setTimeout(() => {
-                  this.selectItemIndex = 2
+                  this.selectItemIndex = 3
                 }, 100)
               }
             }

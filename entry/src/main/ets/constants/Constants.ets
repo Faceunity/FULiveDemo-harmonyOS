@@ -67,7 +67,18 @@ export enum FUBeautyShape {
   CustomWarpSmallHead, // 小头，custom_warp_small_head
   CustomWarpEyeOutter, // 外眼角，custom_warp_eye_outter
   CustomWarpMouthWidth, // 嘴巴宽度，custom_warp_mouth_width
-  CustomWarpNoseAlar // 鼻翼，custom_warp_nose_alar
+  CustomWarpNoseAlar, // 鼻翼，custom_warp_nose_alar
+  CustomWarpNoseBridge,
+  CustomWarpNoseTip,
+  LipPout,
+  CheekLong,
+  CheekCircle,
+  CheekOval
+}
+
+export function isFaceThinning(type: FUBeautyShape): boolean {
+  return type === FUBeautyShape.CheekThinning || type === FUBeautyShape.CheekLong ||
+    type === FUBeautyShape.CheekCircle || type === FUBeautyShape.CheekOval;
 }
 
 export type modelValueType = string | number | boolean;

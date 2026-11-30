@@ -21,6 +21,7 @@ export interface MakeUpModel {
   blusherModel: MakeUpTemplateValueInterface // 腮红
   eyebrowModel: MakeUpTemplateValueInterface // 眉毛
   eyeShadowModel: MakeUpTemplateValueInterface // 眼影
+  doubleEyelidModel: MakeUpTemplateValueInterface // 双眼皮
   eyelinerModel: MakeUpTemplateValueInterface // 眼线
   eyelashModel: MakeUpTemplateValueInterface // 睫毛
   wocanModel: MakeUpTemplateValueInterface // 卧蚕
@@ -39,6 +40,7 @@ export interface MakeUpModel {
   select_blusherModel: SubMakeupItemModel // 腮红
   select_eyebrowModel: SubMakeupItemModel // 眉毛
   select_eyeShadowModel: SubMakeupItemModel // 眼影
+  select_doubleEyelidModel: SubMakeupItemModel // 双眼皮
   select_eyelinerModel: SubMakeupItemModel // 眼线
   select_eyelashModel: SubMakeupItemModel // 睫毛
   select_wocanModel: SubMakeupItemModel // 卧蚕
@@ -127,6 +129,11 @@ export class MakeUpViewModel {
             subMakeUpLabel_name: '眼影'
           } as MakeUpTemplateValueInterface;
           model.eyeShadowModel = eyeShadowModel;
+
+          model.doubleEyelidModel = {
+            value: Number((jsonData.makeup_intensity_double_eyelid ?? 0).toFixed(2)),
+            subMakeUpLabel_name: '双眼皮'
+          } as MakeUpTemplateValueInterface;
 
           // 眼线
           const eyelinerModel: MakeUpTemplateValueInterface = {
@@ -300,6 +307,8 @@ export class MakeUpViewModel {
       return selectMakeupModel.eyebrowModel
     } else if (labelName === '眼影') {
       return selectMakeupModel.eyeShadowModel
+    } else if (labelName === '双眼皮') {
+      return selectMakeupModel.doubleEyelidModel
     } else if (labelName === '眼线') {
       return selectMakeupModel.eyelinerModel
     } else if (labelName === '睫毛') {

@@ -5,7 +5,8 @@ import { modelValueType } from '../../constants/Constants';
 const TAG: string = '[BeautyFilterViewModel]';
 const filterJsonName = 'beauty/beauty_filter.json';
 const sandboxJsonName = 'beauty/v9.1.0/beauty_filter.json';
-const filterSelectedIndexJsonName = 'beauty/beauty_filter_selectedIndex.json';
+// 单独迁移选中记录，使已有安装也应用新默认滤镜，保留其他滤镜强度。
+const filterSelectedIndexJsonName = 'beauty/v9.2.0/beauty_filter_selectedIndex.json';
 
 export class BeautyFilterViewModel {
   dataArray: BeautyFilterModel[] = [];
@@ -13,20 +14,25 @@ export class BeautyFilterViewModel {
   selectedIndex: number = 0;
 
   constructor() {
-    let str: string | null = null;
+    const str = FUNMFileUtil.readTextFromRawfile(filterJsonName);
     const sbPath = `${FUNMFileUtil.fileDir}/${sandboxJsonName}`;
+    let localFilters: BeautyFilterModel[] = [];
     if (FUNMFileUtil.isExist(sbPath)) {
-      str = FUNMFileUtil.readTextFormSandBox(sbPath);
-    } else {
-      str = FUNMFileUtil.readTextFromRawfile(filterJsonName);
+      const localStr = FUNMFileUtil.readTextFormSandBox(sbPath);
+      if (localStr) {
+        localFilters = JSON.parse(localStr);
+      }
     }
     if (str) {
       let maps: Record<string, modelValueType>[] = JSON.parse(str);
       for (const map of maps) {
         const model = new BeautyFilterModel(map);
+        const localModel = localFilters.find((filter: BeautyFilterModel) => filter.filterName === model.filterName);
+        if (localModel) {
+          model.filterLevel = localModel.filterLevel;
+        }
         this.dataArray.push(model);
       }
-      this.currentModel = this.dataArray[1] ?? this.dataArray[0];
     }
 
     // 选中下标
@@ -35,14 +41,23 @@ export class BeautyFilterViewModel {
     if (FUNMFileUtil.isExist(filterSelectedIndexPath)) {
       selectedIndexStr = FUNMFileUtil.readTextFormSandBox(filterSelectedIndexPath);
     }
-    this.selectedIndex = Number(selectedIndexStr);
-    if (isNaN(this.selectedIndex) || this.selectedIndex < 0 || this.selectedIndex >= this.dataArray.length) {
-      // LiveDemo 默认选中柔光冷紫（原图后第一项）
-      this.selectedIndex = this.dataArray.length > 1 ? 1 : 0;
-      this.currentModel = this.dataArray[this.selectedIndex];
-      return;
+    let selectedName = 'hanxiqingyang';
+    let hasSavedSelection = false;
+    if (selectedIndexStr !== null && selectedIndexStr.trim() !== '') {
+      const localIndex = Number(selectedIndexStr);
+      if (Number.isInteger(localIndex) && localIndex >= 0 && localIndex < localFilters.length) {
+        selectedName = localFilters[localIndex].filterName;
+        hasSavedSelection = true;
+      }
+    }
+    this.selectedIndex = this.dataArray.findIndex((filter: BeautyFilterModel) => filter.filterName === selectedName);
+    if (this.selectedIndex < 0) {
+      this.selectedIndex = 0;
     }
     this.currentModel = this.dataArray[this.selectedIndex];
+    if (this.currentModel && !hasSavedSelection) {
+      this.currentModel.filterLevel = 0.4;
+    }
   }
 
   saveFilterDataPersistently() {
