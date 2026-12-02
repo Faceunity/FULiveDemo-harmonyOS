@@ -293,6 +293,30 @@ loadBeauty() {
 }
 ```
 
+#### 可选：异步加载 AI 模型和道具
+
+先完成 `FUNMRenderKit.setup(config)`。原有同步加载接口和道具构造函数仍然可用，异步场景可使用以下接口，并在加载成功后设置参数和开始渲染。
+
+```typescript
+const loaded = await FUNMAIKit.loadAIModeWithAITypeAsync(
+  FUAITYPE.FUAITYPE_FACEPROCESSOR, { rawfilePath: 'ai_face_processor.bundle' });
+if (!loaded) {
+  return;
+}
+
+const beauty = await FUNMBeauty.createAsync({ rawfilePath: 'face_beautification.bundle' });
+if (!beauty) {
+  return;
+}
+
+beauty.blurType = 3;
+FUNMRenderKit.sharedInstance().beauty = beauty;
+```
+
+人体模型可用 `FUNMAIKit.loadAIHumanModelWithDataPathAsync()`。同一模式的重复异步加载会共享加载任务。如果人体模型正在加载或已经加载了其他分割模式，异步接口返回 `false`，切换模式前请调用 `FUNMAIKit.unloadAIHumanModelIfNeeded()`。
+
+普通道具、美妆及人像分割道具可分别使用 `FUNMItem.createAsync()`、`FUNMMakeup.createAsync()` 和 `FUNMAISegment.createAsync()`。同一模型异步加载期间，请等待该任务完成再使用同步加载接口；SDK 销毁完成后再重新初始化。
+
 ### 5、修改美颜参数
 
 #### 5.1、修改美肤参数

@@ -121,9 +121,20 @@ export class FUNMAIKit {
   static loadAIModeWithAIType(type: FUAITYPE, path: FUNMPathInfo)
 
   /**
+   * 异步加载AI模型，成功返回 true
+   */
+  static loadAIModeWithAITypeAsync(type: FUAITYPE, path: FUNMPathInfo): Promise<boolean>
+
+  /**
+   * 异步加载人体AI模型，成功返回 true
+   * 人体模型已加载或正在加载不同分割模式时返回 false，切换模式前需先卸载
+   */
+  static loadAIHumanModelWithDataPathAsync(path: FUNMPathInfo, mode: FUAIHUMANSEGMODE): Promise<boolean>
+
+  /**
    * 卸载所有的AI模型
    */
-  static unloadAllAIMode() 
+  static unloadAllAIMode()
 
   /**
    * 卸载特定类型的AI模型
@@ -835,6 +846,12 @@ export class FUNMItem {
    * 根据路径信息构造道具类
    */
   constructor(path: FUNMPathInfo)
+
+  /**
+   * 异步创建道具，成功返回已加载的道具，失败返回 undefined
+   * FUNMBeauty、FUNMMakeup、FUNMAISegment 也提供各自类型的 createAsync
+   */
+  static createAsync(path: FUNMPathInfo): Promise<FUNMItem | undefined>
 
   /**
    * 道具资源释放
